@@ -1,0 +1,23 @@
+# Build folders
+bin/
+obj/
+
+# SQLite database files
+*.db
+*.db-shm
+*.db-wal
+
+# Sensitive configuration files
+appsettings.json
+appsettings.Development.json
+
+# User-specific files
+*.user
+*.suo
+
+# Visual Studio / VS Code
+.vs/
+.vscode/
+
+# OS files
+.DS_Store
