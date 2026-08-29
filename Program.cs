@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
@@ -19,6 +20,23 @@ if (!string.IsNullOrWhiteSpace(port))
 {
     builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 }
+
+// ============================================================
+// FORWARDED HEADERS CONFIGURATION
+// ============================================================
+
+// Render terminates HTTPS at its proxy and forwards the request
+// to the ASP.NET application internally over HTTP.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor |
+        ForwardedHeaders.XForwardedProto;
+
+    // Required when running behind Render's proxy.
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
 
 // ============================================================
 // JSON OPTIONS
@@ -230,6 +248,13 @@ builder.Services.AddOpenApi(options =>
 var app = builder.Build();
 
 // ============================================================
+// FORWARDED HEADERS
+// IMPORTANT: MUST BE EARLY IN THE PIPELINE
+// ============================================================
+
+app.UseForwardedHeaders();
+
+// ============================================================
 // OPENAPI + SWAGGER UI
 // ============================================================
 
@@ -248,8 +273,7 @@ app.UseSwaggerUI(options =>
 // MIDDLEWARE
 // ============================================================
 
-// Render handles public HTTPS and forwards requests
-// to the application over its internal network.
+// Only redirect HTTPS outside Render production.
 if (!app.Environment.IsProduction())
 {
     app.UseHttpsRedirection();
