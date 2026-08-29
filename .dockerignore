@@ -1,0 +1,15 @@
+bin/
+obj/
+.git/
+.gitignore
+
+appsettings.json
+appsettings.Development.json
+
+*.db
+*.db-shm
+*.db-wal
+
+.vs/
+.vscode/
+.DS_Store
